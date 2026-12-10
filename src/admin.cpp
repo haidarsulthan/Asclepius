@@ -1,5 +1,8 @@
 #include <iostream>
+#include <ostream>
 #include "admin.h"
+#include "jadwal.h"
+#include "tanggal.h"
 using namespace std;
 
 
@@ -431,7 +434,7 @@ static void ubahKeluhan(TreeKeluhan &rootK, TreeLayanan rootL) {
     }
 }
 
-static void hapusKeluhan(TreeKeluhan &rootK, TreeLayanan rootL) {
+static void hapusKeluhan(TreeKeluhan &rootK, TreeLayanan rootL, ListDokter LD) {
     string kode = bacaId("Kode keluhan yang dihapus (0 = batal): ");
     NodeKeluhan *n;
     if (kode != "0") {
@@ -440,7 +443,7 @@ static void hapusKeluhan(TreeKeluhan &rootK, TreeLayanan rootL) {
             cout << "Keluhan tidak ditemukan." << endl;
         } else if (kode == "KL001") {
             cout << "Ditolak: keluhan KL001 (Lainnya) dibutuhkan sebagai pilihan bawaan." << endl;
-        } else if (jumlahBookingDenganKeluhan(kode) > 0) {
+        } else if (jumlahBookingDenganKeluhan(LD, kode) > 0) {
             cout << "Ditolak: keluhan sudah tercatat pada booking." << endl;
         } else {
             tampilDetailKeluhan(n, rootL);
@@ -454,7 +457,7 @@ static void hapusKeluhan(TreeKeluhan &rootK, TreeLayanan rootL) {
     }
 }
 
-void menuKelolaKeluhan(TreeKeluhan &rootK, TreeLayanan rootL) {
+void menuKelolaKeluhan(TreeKeluhan &rootK, TreeLayanan rootL, ListDokter LD) {
     string pilih;
     do {
         cout << "\n=== KELOLA KELUHAN ===" << endl;
@@ -476,7 +479,7 @@ void menuKelolaKeluhan(TreeKeluhan &rootK, TreeLayanan rootL) {
         } else if (pilih == "4") {
             ubahKeluhan(rootK, rootL);
         } else if (pilih == "5") {
-            hapusKeluhan(rootK, rootL);
+            hapusKeluhan(rootK, rootL, LD);
         } else if (pilih != "0") {
             cout << "Pilihan tidak valid." << endl;
         }
@@ -592,7 +595,10 @@ static void lihatDokterPerLayanan(TreeDokter rootD, TreeLayanan rootL) {
     }
 }
 
-static void ubahDokter(TreeDokter &rootD, TreeLayanan rootL) {
+static void ubahDokter(TreeDokter &rootD, TreeLayanan rootL, ListDokter &LD) {
+    Tanggal hariIni;
+    int menitIni;
+
     string id = bacaId("ID dokter yang diubah (0 = batal): ");
     NodeDokter *n;
     NodeLayanan *layEfektif;
@@ -625,6 +631,11 @@ static void ubahDokter(TreeDokter &rootD, TreeLayanan rootL) {
 
             if (!batal) {
                 pilihLayananAktif(rootL, layananBaru, true, batal);
+                if (!batal && !layananBaru.empty() && layananBaru != n->info.idLayanan
+                    && jumlahJadwalDokter(LD, id) > 0 ){
+                        cout << "Layanan dokter tidak dapat diubah: dokter masih memiliki jadwal." << endl;
+                        layananBaru = "";
+                    }
             }
 
             if (!batal) {
@@ -674,6 +685,13 @@ static void ubahDokter(TreeDokter &rootD, TreeLayanan rootL) {
             }
             if (!batal) {
                 bacaStatusOpsional(statusBaru, batal);
+                if (!batal && statusBaru == "nonaktif"){
+                    ambilWaktuSekarang(hariIni, menitIni);
+                    if(jumlahBookingAktifDokter(LD, id, hariIni) > 0){
+                        cout << "Status tidak dapat diubah: dokter masih memiliki booking aktif." << endl;
+                        statusBaru = "";
+                    }
+                }
             }
 
             if (batal) {
@@ -701,7 +719,7 @@ static void ubahDokter(TreeDokter &rootD, TreeLayanan rootL) {
     }
 }
 
-static void hapusDokter(TreeDokter &rootD, TreeLayanan rootL, TreeUser &rootU) {
+static void hapusDokter(TreeDokter &rootD, TreeLayanan rootL, TreeUser &rootU, ListDokter &LD) {
     string id = bacaId("ID dokter yang dihapus (0 = batal): ");
     NodeDokter *n;
     string username;
@@ -709,7 +727,7 @@ static void hapusDokter(TreeDokter &rootD, TreeLayanan rootL, TreeUser &rootU) {
         n = searchDokter(rootD, id);
         if (n == NULL) {
             cout << "Dokter tidak ditemukan." << endl;
-        } else if (jumlahJadwalDokter(id) > 0) {
+        } else if (jumlahJadwalDokter(LD, id) > 0) {
             cout << "Ditolak: dokter masih memiliki jadwal. Hapus jadwalnya terlebih dahulu." << endl;
         } else {
             tampilDetailDokter(n, rootL);
@@ -725,7 +743,7 @@ static void hapusDokter(TreeDokter &rootD, TreeLayanan rootL, TreeUser &rootU) {
     }
 }
 
-void menuKelolaDokter(TreeDokter &rootD, TreeLayanan rootL, TreeUser &rootU) {
+void menuKelolaDokter(TreeDokter &rootD, TreeLayanan rootL, TreeUser &rootU, ListDokter &LD) {
     string pilih;
     do {
         cout << "\n=== KELOLA DOKTER ===" << endl;
@@ -748,9 +766,9 @@ void menuKelolaDokter(TreeDokter &rootD, TreeLayanan rootL, TreeUser &rootU) {
         } else if (pilih == "4") {
             lihatDokterPerLayanan(rootD, rootL);
         } else if (pilih == "5") {
-            ubahDokter(rootD, rootL);
+            ubahDokter(rootD, rootL, LD);
         } else if (pilih == "6") {
-            hapusDokter(rootD, rootL, rootU);
+            hapusDokter(rootD, rootL, rootU, LD);
         } else if (pilih != "0") {
             cout << "Pilihan tidak valid." << endl;
         }
@@ -873,7 +891,7 @@ static void ubahPasien(TreePasien &rootP) {
     }
 }
 
-static void hapusPasien(TreePasien &rootP, TreeUser &rootU) {
+static void hapusPasien(TreePasien &rootP, TreeUser &rootU, ListDokter LD) {
     string id = bacaId("ID pasien yang dihapus (0 = batal): ");
     NodePasien *n;
     string username;
@@ -881,8 +899,8 @@ static void hapusPasien(TreePasien &rootP, TreeUser &rootU) {
         n = searchPasien(rootP, id);
         if (n == NULL) {
             cout << "Pasien tidak ditemukan." << endl;
-        } else if (jumlahBookingAktifPasien(id) > 0) {
-            cout << "Ditolak: pasien masih memiliki booking aktif." << endl;
+        } else if (jumlahBookingPasien(LD, id) > 0) {
+            cout << "Ditolak: pasien masih memiliki riwayat booking dan tidak dapat dihapus." << endl;
         } else {
             tampilDetailPasien(n);
             if (bacaYaTidak("Yakin menghapus pasien dan akun loginnya?")) {
@@ -897,7 +915,7 @@ static void hapusPasien(TreePasien &rootP, TreeUser &rootU) {
     }
 }
 
-void menuKelolaPasien(TreePasien &rootP, TreeUser &rootU) {
+void menuKelolaPasien(TreePasien &rootP, TreeUser &rootU, ListDokter LD) {
     string pilih;
     do {
         cout << "\n=== KELOLA PASIEN ===" << endl;
@@ -922,7 +940,287 @@ void menuKelolaPasien(TreePasien &rootP, TreeUser &rootU) {
         } else if (pilih == "5") {
             ubahPasien(rootP);
         } else if (pilih == "6") {
-            hapusPasien(rootP, rootU);
+            hapusPasien(rootP, rootU, LD);
+        } else if (pilih != "0") {
+            cout << "Pilihan tidak valid." << endl;
+        }
+    } while (pilih != "0");
+}
+
+/* I.S. : s terdefinisi.  F.S. : true jika s tidak kosong dan hanya berisi digit. */
+static bool hanyaAngka(string s) {
+    bool ok = !s.empty();
+    size_t i = 0;
+    while (i < s.length() && ok) {
+        if (!(s[i] >= '0' && s[i] <= '9')) {
+            ok = false;
+        }
+        i++;
+    }
+    return ok;
+}
+
+/* I.S. : prompt, rentang terdefinisi.
+   F.S. : valid -> nilai terisi, adaIsi = true; kosong (jika bolehKosong) -> adaIsi = false; "0" -> batal = true. */
+static void bacaAngka(string prompt, int minNilai, int maxNilai, bool bolehKosong,
+                    int &nilai, bool &adaIsi, bool &batal) {
+    string s;
+    bool valid = false;
+    batal = false;
+    adaIsi = false;
+    nilai = 0;
+    while (!valid && !batal) {
+        s = bacaInput(prompt);
+        if (s == "0") {
+            batal = true;
+        } else if (s.empty() && bolehKosong) {
+            valid = true;
+        } else if (s.empty() || s.length() > 4 || !hanyaAngka(s)) {
+            cout << "Masukkan angka " << minNilai << "-" << maxNilai << "." << endl;
+        } else {
+            nilai = stoi(s);
+            if (nilai < minNilai || nilai > maxNilai) {
+                cout << "Angka di luar rentang (" << minNilai << "-" << maxNilai << ")." << endl;
+            } else {
+                adaIsi = true;
+                valid = true;
+            }
+        }
+    }
+}
+
+/* I.S. : prompt terdefinisi.
+   F.S. : jam "HH:MM" valid -> menit terisi, adaIsi = true; kosong (jika bolehKosong) -> adaIsi = false; "0" -> batal. */
+static void bacaJamInput(string prompt, bool bolehKosong, int &menit, bool &adaIsi, bool &batal) {
+    string s;
+    bool valid = false;
+    batal = false;
+    adaIsi = false;
+    menit = 0;
+    while (!valid && !batal) {
+        s = bacaInput(prompt);
+        if (s == "0") {
+            batal = true;
+        } else if (s.empty() && bolehKosong) {
+            valid = true;
+        } else if (parseJam(s, menit)) {
+            adaIsi = true;
+            valid = true;
+        } else {
+            cout << "Format jam harus HH:MM (00:00 - 23:59)." << endl;
+        }
+    }
+}
+
+/* I.S. : LD, rootD terdefinisi.  F.S. : jadwal baru ditambahkan atau ditolak/dibatalkan dengan pesan. */
+static void menuTambahJadwal(ListDokter &LD, TreeDokter rootD) {
+    string id, idBaru;
+    NodeDokter *nd;
+    int hari = 0, mulai = 0, selesai = 0, kuota = 0, hasil;
+    bool batal = false, valid, ada;
+
+    cout << "\n--- Tambah Jadwal Dokter ---" << endl;
+    id = bacaId("ID dokter (0 = batal): ");
+    if (id != "0") {
+        nd = searchDokter(rootD, id);
+        if (nd == NULL) {
+            cout << "Dokter tidak ditemukan." << endl;
+        } else {
+            cout << "Dokter: " << nd->info.nama << endl;
+            bacaAngka("Hari (1=Senin ... 7=Minggu, 0 = batal): ", 1, 7, false, hari, ada, batal);
+            if (!batal) {
+                bacaJamInput("Jam mulai (HH:MM, 0 = batal): ", false, mulai, ada, batal);
+            }
+            valid = false;
+            while (!valid && !batal) {
+                bacaJamInput("Jam selesai (HH:MM, 0 = batal): ", false, selesai, ada, batal);
+                if (!batal) {
+                    if (selesai <= mulai) {
+                        cout << "Jam selesai harus setelah jam mulai." << endl;
+                    } else {
+                        valid = true;
+                    }
+                }
+            }
+            if (!batal) {
+                bacaAngka("Kuota maksimal per tanggal (1-99, 0 = batal): ", 1, 99, false, kuota, ada, batal);
+            }
+            if (batal) {
+                cout << "Penambahan jadwal dibatalkan." << endl;
+            } else {
+                hasil = tambahJadwalDokter(LD, id, hari, mulai, selesai, kuota, idBaru);
+                if (hasil == 0) {
+                    cout << "Jadwal berhasil ditambahkan dengan ID " << idBaru << "." << endl;
+                } else if (hasil == 1) {
+                    cout << "Ditolak: jadwal bentrok dengan jadwal aktif dokter ini pada hari yang sama." << endl;
+                } else {
+                    cout << "Kapasitas ID jadwal penuh." << endl;
+                }
+            }
+        }
+    }
+}
+
+/* I.S. : LD terdefinisi.  F.S. : hari/jam/kuota jadwal yang belum pernah dibooking diubah, atau ditolak. */
+static void menuUbahJadwal(ListDokter &LD) {
+    string id;
+    AddrDokter D;
+    AddrJadwal J;
+    int hari = 0, mulai = 0, selesai = 0, kuota = 0, hasil;
+    int hariBaru, mulaiBaru, selesaiBaru, kuotaBaru;
+    bool batal = false, ada;
+
+    id = bacaId("ID jadwal yang diubah (0 = batal): ");
+    if (id != "0") {
+        J = cariJadwalGlobal(LD, id, D);
+        if (J == NULL) {
+            cout << "Jadwal tidak ditemukan." << endl;
+        } else if (jumlahBookingList(J->child) > 0) {
+            cout << "Ditolak: jadwal sudah memiliki booking, hari/jam/kuota tidak dapat diubah." << endl;
+            cout << "Gunakan menu Ubah status jadwal bila jadwal tidak ingin ditawarkan lagi." << endl;
+        } else {
+            tampilDetailJadwal(J);
+            cout << "Kosongkan isian untuk tidak mengubah." << endl;
+            bacaAngka("Hari baru (1-7): ", 1, 7, true, hari, ada, batal);
+            hariBaru = ada ? hari : J->info.hari;
+            if (!batal) {
+                bacaJamInput("Jam mulai baru (HH:MM): ", true, mulai, ada, batal);
+            }
+            mulaiBaru = ada ? mulai : J->info.jamMulai;
+            if (!batal) {
+                bacaJamInput("Jam selesai baru (HH:MM): ", true, selesai, ada, batal);
+            }
+            selesaiBaru = ada ? selesai : J->info.jamSelesai;
+            if (!batal) {
+                bacaAngka("Kuota baru (1-99): ", 1, 99, true, kuota, ada, batal);
+            }
+            kuotaBaru = ada ? kuota : J->info.kuotaMaks;
+
+            if (batal) {
+                cout << "Perubahan dibatalkan." << endl;
+            } else if (selesaiBaru <= mulaiBaru) {
+                cout << "Jam selesai harus setelah jam mulai. Perubahan dibatalkan." << endl;
+            } else {
+                hasil = ubahJadwal(LD, id, hariBaru, mulaiBaru, selesaiBaru, kuotaBaru);
+                if (hasil == 0) {
+                    cout << "Jadwal berhasil diubah." << endl;
+                } else if (hasil == 3) {
+                    cout << "Ditolak: perubahan menyebabkan bentrok dengan jadwal aktif lain." << endl;
+                } else {
+                    cout << "Jadwal tidak dapat diubah." << endl;
+                }
+            }
+        }
+    }
+}
+
+/* I.S. : LD terdefinisi.  F.S. : status jadwal diubah, atau ditolak dengan alasan. */
+static void menuUbahStatusJadwal(ListDokter &LD) {
+    string id, pilih, statusBaru = "";
+    AddrDokter D;
+    AddrJadwal J;
+    Tanggal hariIni = buatTanggal(1, 1, 2000);
+    int menitIni = 0, hasil;
+    bool valid = false, batal = false;
+
+    id = bacaId("ID jadwal (0 = batal): ");
+    if (id != "0") {
+        J = cariJadwalGlobal(LD, id, D);
+        if (J == NULL) {
+            cout << "Jadwal tidak ditemukan." << endl;
+        } else {
+            tampilDetailJadwal(J);
+            while (!valid && !batal) {
+                pilih = bacaInput("Status baru (1 = aktif, 2 = nonaktif, 0 = batal): ");
+                if (pilih == "0") {
+                    batal = true;
+                } else if (pilih == "1") {
+                    statusBaru = "aktif";
+                    valid = true;
+                } else if (pilih == "2") {
+                    statusBaru = "nonaktif";
+                    valid = true;
+                } else {
+                    cout << "Pilihan tidak valid." << endl;
+                }
+            }
+            if (batal) {
+                cout << "Perubahan dibatalkan." << endl;
+            } else {
+                ambilWaktuSekarang(hariIni, menitIni);
+                hasil = ubahStatusJadwal(LD, id, statusBaru, hariIni);
+                if (hasil == 0) {
+                    cout << "Status jadwal berhasil diubah menjadi " << statusBaru << "." << endl;
+                } else if (hasil == 2) {
+                    cout << "Ditolak: jadwal masih memiliki booking aktif." << endl;
+                } else if (hasil == 3) {
+                    cout << "Ditolak: pengaktifan menyebabkan bentrok dengan jadwal aktif lain." << endl;
+                } else {
+                    cout << "Jadwal tidak ditemukan." << endl;
+                }
+            }
+        }
+    }
+}
+
+/* I.S. : LD terdefinisi.  F.S. : jadwal tanpa booking dihapus setelah konfirmasi; ditolak jika punya booking. */
+static void menuHapusJadwal(ListDokter &LD) {
+    string id;
+    AddrDokter D;
+    AddrJadwal J;
+    int hasil;
+
+    id = bacaId("ID jadwal yang dihapus (0 = batal): ");
+    if (id != "0") {
+        J = cariJadwalGlobal(LD, id, D);
+        if (J == NULL) {
+            cout << "Jadwal tidak ditemukan." << endl;
+        } else if (jumlahBookingList(J->child) > 0) {
+            cout << "Ditolak: jadwal memiliki booking (riwayat). Nonaktifkan jadwal sebagai gantinya." << endl;
+        } else {
+            tampilDetailJadwal(J);
+            if (bacaYaTidak("Yakin menghapus jadwal ini?")) {
+                hasil = hapusJadwal(LD, id);
+                if (hasil == 0) {
+                    cout << "Jadwal berhasil dihapus." << endl;
+                } else {
+                    cout << "Jadwal tidak dapat dihapus." << endl;
+                }
+            } else {
+                cout << "Penghapusan dibatalkan." << endl;
+            }
+        }
+    }
+}
+
+void menuKelolaJadwal(ListDokter &LD, TreeDokter rootD) {
+    string pilih;
+    do {
+        cout << "\n=== KELOLA JADWAL DOKTER ===" << endl;
+        cout << "1. Tambah jadwal" << endl;
+        cout << "2. Lihat semua jadwal" << endl;
+        cout << "3. Ubah hari/jam/kuota jadwal" << endl;
+        cout << "4. Ubah status jadwal (aktif/nonaktif)" << endl;
+        cout << "5. Hapus jadwal" << endl;
+        cout << "0. Kembali" << endl;
+        pilih = bacaInput("Pilihan: ");
+
+        if (pilih == "1") {
+            menuTambahJadwal(LD, rootD);
+        } else if (pilih == "2") {
+            cout << "\nID dokter | nama (status)" << endl;
+            cout << "   ID jadwal | hari | jam | kuota | status | jumlah booking" << endl;
+            if (isEmptyListDokter(LD)) {
+                cout << "(belum ada jadwal)" << endl;
+            } else {
+                tampilSemuaJadwal(LD, rootD);
+            }
+        } else if (pilih == "3") {
+            menuUbahJadwal(LD);
+        } else if (pilih == "4") {
+            menuUbahStatusJadwal(LD);
+        } else if (pilih == "5") {
+            menuHapusJadwal(LD);
         } else if (pilih != "0") {
             cout << "Pilihan tidak valid." << endl;
         }

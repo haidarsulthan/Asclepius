@@ -58,6 +58,5 @@ void tampilDetailKeluhan(NodeKeluhan *k, TreeLayanan rootL);
 bool namaKeluhanTerdaftar(TreeKeluhan root, string nama, string kodeKecuali);
 int jumlahKeluhanKeLayanan(TreeKeluhan root, string idLayanan);
 int nomorTerbesarKeluhan(TreeKeluhan root);
-int jumlahBookingDenganKeluhan(string kode);
 
 #endif

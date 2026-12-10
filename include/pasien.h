@@ -33,7 +33,6 @@ bool nikDipakaiOrangLain(TreePasien root, string nik, string idSendiri);
 int cariPasienByNama(TreePasien root, string kataKunci);
 void tampilPasien(TreePasien root);
 void tampilDetailPasien(NodePasien *p);
-int jumlahBookingAktifPasien(string idPasien);
 
 bool isNamaValid(string nama);
 bool isNikValid(string nik);

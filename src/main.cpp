@@ -1,6 +1,8 @@
 #include <iostream>
 #include "admin.h"
+#include "jadwal.h"
 #include "pilihKeluhan.h"
+#include "alurBooking.h"
 using namespace std;
 
 
@@ -9,7 +11,7 @@ void fiturMenyusul(string namaFitur) {
 }
 
 void dashboardAdmin(TreeUser &rootU, TreePasien &rootP, TreeDokter &rootD,
-                    TreeLayanan &rootL, TreeKeluhan &rootK, User u) {
+        TreeLayanan &rootL, TreeKeluhan &rootK, ListDokter &LD, User u) {
     string pilih;
     do {
         cout << "\n=== DASHBOARD ADMIN (" << u.username << ") ===" << endl;
@@ -31,15 +33,15 @@ void dashboardAdmin(TreeUser &rootU, TreePasien &rootP, TreeDokter &rootD,
             cout << "\nusername | role | ID" << endl;
             tampilUser(rootU);
         } else if (pilih == "3") {
-            menuKelolaPasien(rootP, rootU);
+            menuKelolaPasien(rootP, rootU, LD);
         } else if (pilih == "4") {
-            menuKelolaDokter(rootD, rootL, rootU);
+            menuKelolaDokter(rootD, rootL, rootU, LD);
         } else if (pilih == "5") {
             menuKelolaLayanan(rootL, rootK, rootD);
         } else if (pilih == "6") {
-            menuKelolaKeluhan(rootK, rootL);
+            menuKelolaKeluhan(rootK, rootL, LD);
         } else if (pilih == "7") {
-            fiturMenyusul("Kelola Jadwal Dokter");
+            menuKelolaJadwal(LD, rootD);
         } else if (pilih == "8") {
             fiturMenyusul("Lihat Booking");
         } else if (pilih == "9") {
@@ -96,7 +98,7 @@ void dashboardDokter(TreeDokter rootD, TreeLayanan rootL, User u) {
 }
 
 void dashboardPasien(TreePasien rootP, TreeLayanan rootL, TreeDokter rootD,
-                    TreeKeluhan rootK, User u) {
+                    TreeKeluhan rootK, ListDokter &LD, User u) {
     string pilih;
     NodePasien *dataPasien = searchPasien(rootP, u.idPenghubung);
     PilihanKeluhan pilihan;
@@ -127,12 +129,16 @@ void dashboardPasien(TreePasien rootP, TreeLayanan rootL, TreeDokter rootD,
             } else {
                 cout << "\nBooking akan memakai pilihan berikut:" << endl;
                 tampilPilihan(pilihan, rootK, rootL);
-                fiturMenyusul("Booking jadwal periksa");
+                prosesBooking(LD, rootD, rootL, rootK, u.idPenghubung, pilihan);
             }
         } else if (pilih == "4") {
-            fiturMenyusul("Riwayat booking");
+            cout << "\n--- Riwayat booking ---" << endl;
+            cout << "ID | tanggal | jam | dokter | layanan | keluhan | no. urut | status |" << endl;
+            if (tampilRiwayatBooking(LD, rootD, rootL, rootK, u.idPenghubung) == 0){
+                cout << "Belum ada riwayat booking." << endl;
+            }
         } else if (pilih == "5") {
-            fiturMenyusul("Batalkan booking");
+            prosesBatalBooking(LD, rootD, rootL, rootK, u.idPenghubung);
         } else if (pilih != "0") {
             cout << "Pilihan tidak valid." << endl;
         }
@@ -172,14 +178,17 @@ int main() {
     User userAktif;
     bool berhasil;
     string pilih;
+    ListDokter LD;
 
     createTreeUser(rootU);
     createTreePasien(rootP);
     createTreeDokter(rootD);
     createTreeLayanan(rootL);
     createTreeKeluhan(rootK);
+    createListDokter(LD);
     isiDataAwalUser(rootU);
     isiDataAwalKlinik(rootL, rootK, rootD, rootU);
+    isiDataAwalJadwal(LD);
 
     do {
         cout << "\n=== KLINIK ASCLEPIUS ===" << endl;
@@ -192,11 +201,11 @@ int main() {
             loginUser(rootU, berhasil, userAktif);
             if (berhasil) {
                 if (userAktif.role == "Admin") {
-                    dashboardAdmin(rootU, rootP, rootD, rootL, rootK, userAktif);
+                    dashboardAdmin(rootU, rootP, rootD, rootL, rootK, LD, userAktif);
                 } else if (userAktif.role == "Dokter") {
                     dashboardDokter(rootD, rootL, userAktif);
                 } else if (userAktif.role == "Pasien") {
-                    dashboardPasien(rootP, rootL, rootD, rootK, userAktif);
+                    dashboardPasien(rootP, rootL, rootD, rootK, LD, userAktif);
                 } else if (userAktif.role == "Perawat") {
                     dashboardPerawat(userAktif);
                 }

@@ -36,6 +36,5 @@ int tampilDokterPerLayanan(TreeDokter root, string idLayanan, bool hanyaAktif);
 void tampilLayananDenganDokter(TreeLayanan rootL, TreeDokter rootD);
 int jumlahDokterDiLayanan(TreeDokter root, string idLayanan);
 int jumlahDokterAktifDiLayanan(TreeDokter root, string idLayanan);
-int jumlahJadwalDokter(string idDokter);
 
 #endif

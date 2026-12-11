@@ -186,11 +186,6 @@ void tampilDetailPasien(NodePasien *p) {
     }
 }
 
-int jumlahBookingAktifPasien(string idPasien) {
-    (void)idPasien;
-    return 0;
-}
-
 bool isNamaValid(string nama) {
     bool ok = (nama.length() >= 1 && nama.length() <= 50);
     bool adaHuruf = false;

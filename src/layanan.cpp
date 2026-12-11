@@ -308,8 +308,3 @@ int nomorTerbesarKeluhan(TreeKeluhan root) {
     }
     return nomor;
 }
-
-int jumlahBookingDenganKeluhan(string kode) {
-    (void)kode;
-    return 0;
-}

@@ -176,8 +176,3 @@ int jumlahDokterAktifDiLayanan(TreeDokter root, string idLayanan) {
     }
     return jumlah;
 }
-
-int jumlahJadwalDokter(string idDokter) {
-    (void)idDokter;
-    return 0;
-}

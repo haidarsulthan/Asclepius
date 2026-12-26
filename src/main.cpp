@@ -53,7 +53,7 @@ void dashboardAdmin(TreeUser &rootU, TreePasien &rootP, TreeDokter &rootD,
     cout << "Logout berhasil." << endl;
 }
 
-void dashboardDokter(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL,TreeKeluhan rootK, User u)  {
+void dashboardDokter(ListDokter &LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL,TreeKeluhan rootK, User u)  {
     string pilih;
     NodeDokter *dataDokter = searchDokter(rootD, u.idPenghubung);
     NodeLayanan *lay = NULL;
@@ -89,11 +89,14 @@ void dashboardDokter(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLaya
             cout << "Belum ada pasien yang booking." << endl;
             }
         } else if (pilih == "3") {
-            fiturMenyusul("Tandai booking selesai");
+            prosesSelesaiBooking(LD, u.idPenghubung);
         } else if (pilih == "4") {
-            fiturMenyusul("Rujuk pasien");
+            prosesAlihkanPasien(LD, rootP, rootD, rootL, u.idPenghubung);
         } else if (pilih == "5") {
-            fiturMenyusul("Riwayat booking");
+            cout << "\n--- Riwayat booking ---" << endl;
+            if (tampilRiwayatDokter(LD, rootP, u.idPenghubung) == 0) {
+                cout << "Belum ada riwayat booking." << endl;
+            }
         } else if (pilih != "0") {
             cout << "Pilihan tidak valid." << endl;
         }

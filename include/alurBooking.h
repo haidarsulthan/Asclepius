@@ -14,7 +14,10 @@ void prosesBooking(ListDokter &LD, TreeDokter rootD, TreeLayanan rootL, TreeKelu
                 string idPasien, PilihanKeluhan pilihan);
 
 void lihatBookingLayananTanggal(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL);
-void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL);
+/* idPerujuk diisi = rujukan oleh dokter tersebut; kosong = pengalihan oleh perawat. */
+void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, string idPerujuk = "");
+void prosesSelesaiBooking(ListDokter &LD, string idDokter);
+int tampilRiwayatDokter(ListDokter LD, TreePasien rootP, string idDokter);
 int tampilPasienBooking(ListDokter LD, TreePasien rootP, TreeKeluhan rootK, string idDokter);
 /* I.S. : sembarang.
 F.S. : seluruh booking milik idPasien (semua status) ditampilkan satu baris per booking;

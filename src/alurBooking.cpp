@@ -203,7 +203,7 @@ void lihatBookingLayananTanggal(ListDokter LD, TreePasien rootP, TreeDokter root
     }
 }
 
-void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL) {
+void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, string idPerujuk) {
     Tanggal hariIni = buatTanggal(1, 1, 2000);
     int menit = 0, jumlahSlot, i, nomor = 0, nomorUrut = 0, hasil;
     string idBooking, idLayanan, idDokter, idBaru, input;
@@ -211,7 +211,7 @@ void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, Tre
     NodeDokter *dokLama = NULL;
     SlotJadwal slot[MAKS_SLOT];
 
-    cout << "\n--- Alihkan pasien ke layanan lain ---" << endl;
+    cout << (idPerujuk.empty() ? "\n--- Alihkan pasien ke layanan lain ---" : "\n--- Rujuk pasien ---") << endl;
     idBooking = bacaIdBesar("ID booking (0 = batal): ");
     if (idBooking == "0") {
         return;
@@ -227,6 +227,11 @@ void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, Tre
     }
     if (lama == NULL || dokLama == NULL || !isBookingAktif(lama->info, hariIni)) {
         cout << "Booking aktif tidak ditemukan." << endl;
+        return;
+    }
+    if (!idPerujuk.empty() && (dokLama->info.idDokter != idPerujuk
+            || selisihHari(lama->info.tanggalKunjungan, hariIni) > 0)) {
+        cout << "Hanya booking Anda yang tanggalnya sudah tiba yang bisa dirujuk." << endl;
         return;
     }
     NodePasien *np = searchPasien(rootP, lama->info.idPasien);
@@ -273,7 +278,8 @@ void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, Tre
         cout << "Pengalihan dibatalkan." << endl;
         return;
     }
-    if (!bacaYaTidak("Alihkan pasien? Booking lama akan dibatalkan.")) {
+    if (!bacaYaTidak(idPerujuk.empty() ? "Alihkan pasien? Booking lama akan dibatalkan."
+                                       : "Rujuk pasien? Booking lama akan ditandai selesai.")) {
         cout << "Pengalihan dibatalkan." << endl;
         return;
     }
@@ -281,13 +287,60 @@ void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, Tre
     ambilWaktuSekarang(hariIni, menit);
     hasil = buatBookingBaru(LD, rootD, rootL, idDokter, slot[i].idJadwal, lama->info.idPasien,
                             hariIni, menit, slot[i].tanggal, lama->info.kodeKeluhan,
-                            "Alihan dari " + idBooking + ". " + lama->info.catatan, idBaru, nomorUrut);
+                            (idPerujuk.empty() ? "Alihan dari " : "Rujukan dari ") + idBooking + ". " + lama->info.catatan, idBaru, nomorUrut);
     if (hasil == 0) {
-        batalkanBooking(lama);
-        cout << "Pasien dialihkan. ID booking baru: " << idBaru << ", nomor urut: " << nomorUrut << endl;
+        if (idPerujuk.empty()) {
+            batalkanBooking(lama);
+        } else {
+            lama->info.status = "selesai";
+        }
+        cout << "Berhasil. ID booking baru: " << idBaru << ", nomor urut: " << nomorUrut << endl;
     } else {
         cout << "Pengalihan gagal (jadwal penuh atau bentrok). Booking lama tetap aktif." << endl;
     }
+}
+
+void prosesSelesaiBooking(ListDokter &LD, string idDokter) {
+    Tanggal hariIni = buatTanggal(1, 1, 2000);
+    int menit = 0;
+    AddrDokter D = cariElmDokter(LD, idDokter);
+    AddrBooking P = NULL;
+    string idBooking = bacaIdBesar("ID booking (0 = batal): ");
+
+    if (idBooking == "0") {
+        return;
+    }
+    ambilWaktuSekarang(hariIni, menit);
+    if (D != NULL) {
+        for (AddrJadwal J = D->child.first; J != NULL && P == NULL; J = J->next) {
+            P = cariBooking(J->child, idBooking);
+        }
+    }
+    if (P == NULL || P->info.status != "aktif") {
+        cout << "Booking aktif tidak ditemukan pada jadwal Anda." << endl;
+    } else if (selisihHari(P->info.tanggalKunjungan, hariIni) > 0) {
+        cout << "Tanggal kunjungan belum tiba." << endl;
+    } else if (bacaYaTidak("Tandai " + idBooking + " selesai?")) {
+        P->info.status = "selesai";
+        cout << "Booking ditandai selesai." << endl;
+    }
+}
+
+int tampilRiwayatDokter(ListDokter LD, TreePasien rootP, string idDokter) {
+    int jumlah = 0;
+    AddrDokter D = cariElmDokter(LD, idDokter);
+    if (D != NULL) {
+        for (AddrJadwal J = D->child.first; J != NULL; J = J->next) {
+            for (AddrBooking B = J->child.first; B != NULL; B = B->next) {
+                NodePasien *np = searchPasien(rootP, B->info.idPasien);
+                cout << B->info.idBooking << " | " << formatTanggal(B->info.tanggalKunjungan)
+                    << " | " << (np != NULL ? np->info.nama : B->info.idPasien)
+                    << " | " << B->info.status << " | " << B->info.catatan << endl;
+                jumlah++;
+            }
+        }
+    }
+    return jumlah;
 }
 
 int tampilPasienBooking(ListDokter LD, TreePasien rootP, TreeKeluhan rootK, string idDokter) {

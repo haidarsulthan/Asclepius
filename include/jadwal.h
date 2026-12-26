@@ -138,6 +138,7 @@ F.S. : kode 0 = jadwal dihapus (deleteFirst/deleteAfter + dealokasi; elemen dokt
 int hapusJadwal(ListDokter &LD, string idJadwal);
 /* I.S. : LD, rootD terdefinisi.  F.S. : menampilkan seluruh jadwal per dokter ke layar. */
 void tampilSemuaJadwal(ListDokter LD, TreeDokter rootD);
+void tampilJadwalPerLayanan(ListDokter LD, TreeDokter rootD, TreeLayanan rootL);
 /* I.S. : J valid.  F.S. : detail jadwal ditampilkan. */
 void tampilDetailJadwal(AddrJadwal J);
 /* I.S. : LD kosong atau berisi.  F.S. : jadwal contoh DK001..DK004 ditambahkan (D17), tanpa booking. */

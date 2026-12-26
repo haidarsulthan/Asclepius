@@ -444,6 +444,49 @@ void tampilSemuaJadwal(ListDokter LD, TreeDokter rootD) {
     }
 }
 
+static int tampilJadwalDokterLayanan(ListDokter LD, TreeDokter root, string idLayanan) {
+    int jumlah = 0;
+    int jumlahJadwal = 0;
+    if (root != NULL) {
+        jumlah = tampilJadwalDokterLayanan(LD, root->left, idLayanan);
+        if (root->info.idLayanan == idLayanan && root->info.status == "aktif") {
+            cout << "  " << root->info.idDokter << " | " << root->info.nama << endl;
+            AddrDokter D = cariElmDokter(LD, root->info.idDokter);
+            if (D != NULL) {
+                AddrJadwal J = D->child.first;
+                while (J != NULL) {
+                    if (J->info.status == "aktif") {
+                        cout << "     " << namaHari(J->info.hari) << " | "
+                            << formatJam(J->info.jamMulai) << "-" << formatJam(J->info.jamSelesai)
+                            << " | kuota " << J->info.kuotaMaks << endl;
+                        jumlahJadwal++;
+                    }
+                    J = J->next;
+                }
+            }
+            if (jumlahJadwal == 0) {
+                cout << "     (belum ada jadwal aktif)" << endl;
+            }
+            jumlah++;
+        }
+        jumlah = jumlah + tampilJadwalDokterLayanan(LD, root->right, idLayanan);
+    }
+    return jumlah;
+}
+
+void tampilJadwalPerLayanan(ListDokter LD, TreeDokter rootD, TreeLayanan rootL) {
+    if (rootL != NULL) {
+        tampilJadwalPerLayanan(LD, rootD, rootL->left);
+        if (rootL->info.status == "aktif") {
+            cout << "\n" << rootL->info.nama << endl;
+            if (tampilJadwalDokterLayanan(LD, rootD, rootL->info.idLayanan) == 0) {
+                cout << "  (belum ada dokter aktif)" << endl;
+            }
+        }
+        tampilJadwalPerLayanan(LD, rootD, rootL->right);
+    }
+}
+
 void isiDataAwalJadwal(ListDokter &LD) {
     string idDok[8] = {"DK001", "DK001", "DK002", "DK002", "DK003", "DK003", "DK004", "DK004"};
     int hari[8]     = {1, 3, 2, 4, 1, 4, 3, 6};

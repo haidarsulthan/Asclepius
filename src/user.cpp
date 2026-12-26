@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cstdio>
 #include "user.h"
 using namespace std;
 
@@ -277,8 +278,79 @@ void inputKredensial(TreeUser root, string &username, string &password, bool &ba
     }
 }
 
+string bacaJenisKelamin(bool bolehKosong, bool &batal) {
+    string s, hasil = "";
+    bool valid = false;
+    batal = false;
+    while (!valid && !batal) {
+        s = bacaInput("Jenis kelamin (1 = Laki-laki, 2 = Perempuan, 0 = batal): ");
+        if (s == "0") {
+            batal = true;
+        } else if (s.empty() && bolehKosong) {
+            valid = true;
+        } else if (s == "1" || s == "2") {
+            hasil = (s == "1") ? "Laki-laki" : "Perempuan";
+            valid = true;
+        } else {
+            cout << "Pilihan tidak valid." << endl;
+        }
+    }
+    return hasil;
+}
+
+bool bacaTanggalLahir(Tanggal &t, bool bolehKosong, bool &batal) {
+    string s;
+    bool valid = false;
+    bool terisi = false;
+    int dd, mm, yyyy, menit = 0;
+    char sisa;
+    Tanggal hariIni = buatTanggal(1, 1, 2000);
+    ambilWaktuSekarang(hariIni, menit);
+    batal = false;
+    while (!valid && !batal) {
+        s = bacaInput("Tanggal lahir (dd-mm-yyyy, 0 = batal): ");
+        if (s == "0") {
+            batal = true;
+        } else if (s.empty() && bolehKosong) {
+            valid = true;
+        } else if (sscanf(s.c_str(), "%d-%d-%d%c", &dd, &mm, &yyyy, &sisa) != 3
+                || !isTanggalValid(dd, mm, yyyy) || yyyy < 1900
+                || selisihHari(buatTanggal(dd, mm, yyyy), hariIni) > 0) {
+            cout << "Tanggal tidak valid." << endl;
+        } else {
+            t = buatTanggal(dd, mm, yyyy);
+            terisi = true;
+            valid = true;
+        }
+    }
+    return terisi;
+}
+
+string bacaGolonganDarah(bool bolehKosong, bool &batal) {
+    string s, hasil = "";
+    string pilihan[5] = {"A", "B", "AB", "O", "-"};
+    bool valid = false;
+    batal = false;
+    while (!valid && !batal) {
+        s = bacaInput("Gol. darah (1=A, 2=B, 3=AB, 4=O, 5=belum tahu, 0 = batal): ");
+        if (s == "0") {
+            batal = true;
+        } else if (s.empty() && bolehKosong) {
+            valid = true;
+        } else if (s.length() == 1 && s[0] >= '1' && s[0] <= '5') {
+            hasil = pilihan[s[0] - '1'];
+            valid = true;
+        } else {
+            cout << "Pilihan tidak valid." << endl;
+        }
+    }
+    return hasil;
+}
+
 void registrasiPasien(TreeUser &rootU, TreePasien &rootP) {
     string username, password, nama, nik, telepon;
+    string jenisKelamin, alamat, golonganDarah;
+    Tanggal tanggalLahir = buatTanggal(1, 1, 2000);
     bool batal = false;
     bool valid;
     int nomor;
@@ -326,6 +398,19 @@ void registrasiPasien(TreeUser &rootU, TreePasien &rootP) {
         }
     }
 
+    if (!batal) {
+        jenisKelamin = bacaJenisKelamin(false, batal);
+    }
+    if (!batal) {
+        bacaTanggalLahir(tanggalLahir, false, batal);
+    }
+    if (!batal) {
+        alamat = bacaTeks("Alamat (maks. 100 karakter, 0 = batal): ", 100, false, batal);
+    }
+    if (!batal) {
+        golonganDarah = bacaGolonganDarah(false, batal);
+    }
+
     if (batal) {
         cout << "Registrasi dibatalkan." << endl;
     } else {
@@ -338,6 +423,10 @@ void registrasiPasien(TreeUser &rootU, TreePasien &rootP) {
             p.nama = nama;
             p.nik = nik;
             p.telepon = telepon;
+            p.jenisKelamin = jenisKelamin;
+            p.tanggalLahir = tanggalLahir;
+            p.alamat = alamat;
+            p.golonganDarah = golonganDarah;
             insertPasien(rootP, p);
 
             u.username = username;

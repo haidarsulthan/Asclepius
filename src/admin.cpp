@@ -817,6 +817,9 @@ static void ubahPasien(TreePasien &rootP) {
     string id = bacaId("ID pasien yang diubah (0 = batal): ");
     NodePasien *n;
     string namaBaru = "", nikBaru = "", telpBaru = "", tmp;
+    string kelaminBaru = "", alamatBaru = "", golBaru = "";
+    Tanggal lahirBaru = buatTanggal(1, 1, 2000);
+    bool adaLahir = false;
     bool batal = false;
     bool valid;
 
@@ -873,6 +876,19 @@ static void ubahPasien(TreePasien &rootP) {
                 }
             }
 
+            if (!batal) {
+                kelaminBaru = bacaJenisKelamin(true, batal);
+            }
+            if (!batal) {
+                adaLahir = bacaTanggalLahir(lahirBaru, true, batal);
+            }
+            if (!batal) {
+                alamatBaru = bacaTeks("Alamat baru: ", 100, true, batal);
+            }
+            if (!batal) {
+                golBaru = bacaGolonganDarah(true, batal);
+            }
+
             if (batal) {
                 cout << "Perubahan dibatalkan." << endl;
             } else {
@@ -885,12 +901,23 @@ static void ubahPasien(TreePasien &rootP) {
                 if (!telpBaru.empty()) {
                     n->info.telepon = telpBaru;
                 }
+                if (!kelaminBaru.empty()) {
+                    n->info.jenisKelamin = kelaminBaru;
+                }
+                if (adaLahir) {
+                    n->info.tanggalLahir = lahirBaru;
+                }
+                if (!alamatBaru.empty()) {
+                    n->info.alamat = alamatBaru;
+                }
+                if (!golBaru.empty()) {
+                    n->info.golonganDarah = golBaru;
+                }
                 cout << "Data pasien berhasil diubah." << endl;
             }
         }
     }
 }
-
 static void hapusPasien(TreePasien &rootP, TreeUser &rootU, ListDokter LD) {
     string id = bacaId("ID pasien yang dihapus (0 = batal): ");
     NodePasien *n;
@@ -925,6 +952,7 @@ void menuKelolaPasien(TreePasien &rootP, TreeUser &rootU, ListDokter LD) {
         cout << "4. Cari pasien berdasarkan nama" << endl;
         cout << "5. Ubah data pasien" << endl;
         cout << "6. Hapus pasien" << endl;
+        cout << "7. Tambah pasien (beserta akun login)" << endl;
         cout << "0. Kembali" << endl;
         pilih = bacaInput("Pilihan: ");
 
@@ -941,6 +969,8 @@ void menuKelolaPasien(TreePasien &rootP, TreeUser &rootU, ListDokter LD) {
             ubahPasien(rootP);
         } else if (pilih == "6") {
             hapusPasien(rootP, rootU, LD);
+        } else if (pilih == "7") {
+            registrasiPasien(rootU, rootP);
         } else if (pilih != "0") {
             cout << "Pilihan tidak valid." << endl;
         }

@@ -40,6 +40,15 @@ bool bacaYaTidak(string prompt);
 void isiDataAwalUser(TreeUser &rootU);
 void registrasiPasien(TreeUser &rootU, TreePasien &rootP);
 void loginUser(TreeUser rootU, bool &berhasil, User &userAktif);
+/* I.S. : sembarang.
+   F.S. : mengembalikan "Laki-laki"/"Perempuan"; kosong jika dilewati (bolehKosong); batal = true jika "0". */
+string bacaJenisKelamin(bool bolehKosong, bool &batal);
+/* I.S. : t terdefinisi.
+   F.S. : true dan t terisi jika tanggal valid; false jika dilewati (bolehKosong) atau batal. */
+bool bacaTanggalLahir(Tanggal &t, bool bolehKosong, bool &batal);
+/* I.S. : sembarang.
+   F.S. : mengembalikan "A"/"B"/"AB"/"O"/"-"; kosong jika dilewati (bolehKosong); batal = true jika "0". */
+string bacaGolonganDarah(bool bolehKosong, bool &batal);
 void inputKredensial(TreeUser root, string &username, string &password, bool &batal);
 void tambahAkunPerawat(TreeUser &rootU);
 

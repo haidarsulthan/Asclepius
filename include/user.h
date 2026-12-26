@@ -52,4 +52,8 @@ string bacaGolonganDarah(bool bolehKosong, bool &batal);
 void inputKredensial(TreeUser root, string &username, string &password, bool &batal);
 void tambahAkunPerawat(TreeUser &rootU);
 
+/* I.S. : rootU terdefinisi.
+   F.S. : Admin dapat melihat, mencari, mengganti password, dan menghapus akun Perawat. */
+void menuKelolaUser(TreeUser &rootU);
+
 #endif

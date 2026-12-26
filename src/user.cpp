@@ -497,3 +497,91 @@ void tambahAkunPerawat(TreeUser &rootU) {
         }
     }
 };
+
+/* I.S. : rootU terdefinisi.  F.S. : data akun yang dicari ditampilkan tanpa password; rootU tidak berubah. */
+static void cariAkun(TreeUser rootU) {
+    string username = bacaInput("Username yang dicari (0 = batal): ");
+    if (username != "0") {
+        NodeUser *n = searchUser(rootU, username);
+        if (n == NULL) {
+            cout << "Akun tidak ditemukan." << endl;
+        } else {
+            cout << "Username : " << n->info.username << endl;
+            cout << "Role     : " << n->info.role << endl;
+            cout << "ID       : " << n->info.idPenghubung << endl;
+        }
+    }
+}
+
+/* I.S. : rootU terdefinisi.
+   F.S. : password akun yang dipilih diganti jika akun ada, password valid, dan konfirmasi cocok. */
+static void gantiPasswordAkun(TreeUser rootU) {
+    string username = bacaInput("Username (0 = batal): ");
+    if (username != "0") {
+        NodeUser *n = searchUser(rootU, username);
+        if (n == NULL) {
+            cout << "Akun tidak ditemukan." << endl;
+        } else {
+            string password = bacaInput("Password baru (min. 6 karakter, tanpa spasi, 0 = batal): ");
+            if (password == "0") {
+                cout << "Perubahan dibatalkan." << endl;
+            } else if (!isPasswordValid(password)) {
+                cout << "Password minimal 6 karakter dan tidak boleh mengandung spasi." << endl;
+            } else if (bacaInput("Ulangi password baru: ") != password) {
+                cout << "Konfirmasi password tidak cocok." << endl;
+            } else {
+                n->info.passwordHash = hashPassword(username, password);
+                cout << "Password berhasil diganti." << endl;
+            }
+        }
+    }
+}
+
+/* I.S. : rootU terdefinisi.
+   F.S. : akun Perawat yang dipilih terhapus setelah konfirmasi; akun role lain tidak berubah. */
+static void hapusAkun(TreeUser &rootU) {
+    string username = bacaInput("Username yang dihapus (0 = batal): ");
+    if (username != "0") {
+        NodeUser *n = searchUser(rootU, username);
+        if (n == NULL) {
+            cout << "Akun tidak ditemukan." << endl;
+        } else if (n->info.role == "Admin") {
+            cout << "Ditolak: akun Admin tidak dapat dihapus." << endl;
+        } else if (n->info.role == "Dokter") {
+            cout << "Ditolak: hapus lewat menu Kelola Dokter." << endl;
+        } else if (n->info.role == "Pasien") {
+            cout << "Ditolak: hapus lewat menu Kelola Pasien." << endl;
+        } else if (bacaYaTidak("Yakin menghapus akun " + username + "?")) {
+            deleteUser(rootU, username);
+            cout << "Akun berhasil dihapus." << endl;
+        } else {
+            cout << "Penghapusan dibatalkan." << endl;
+        }
+    }
+}
+
+void menuKelolaUser(TreeUser &rootU) {
+    string pilih;
+    do {
+        cout << "\n=== KELOLA AKUN ===" << endl;
+        cout << "1. Lihat semua akun" << endl;
+        cout << "2. Cari akun" << endl;
+        cout << "3. Ganti password akun" << endl;
+        cout << "4. Hapus akun Perawat" << endl;
+        cout << "0. Kembali" << endl;
+        pilih = bacaInput("Pilihan: ");
+
+        if (pilih == "1") {
+            cout << "\nusername | role | ID" << endl;
+            tampilUser(rootU);
+        } else if (pilih == "2") {
+            cariAkun(rootU);
+        } else if (pilih == "3") {
+            gantiPasswordAkun(rootU);
+        } else if (pilih == "4") {
+            hapusAkun(rootU);
+        } else if (pilih != "0") {
+            cout << "Pilihan tidak valid." << endl;
+        }
+    } while (pilih != "0");
+}

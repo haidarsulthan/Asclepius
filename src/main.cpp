@@ -16,7 +16,7 @@ void dashboardAdmin(TreeUser &rootU, TreePasien &rootP, TreeDokter &rootD,
     do {
         cout << "\n=== DASHBOARD ADMIN (" << u.username << ") ===" << endl;
         cout << "1. Buat akun Perawat" << endl;
-        cout << "2. Lihat daftar akun" << endl;
+        cout << "2. Kelola akun" << endl;   
         cout << "3. Kelola Pasien" << endl;
         cout << "4. Kelola Dokter" << endl;
         cout << "5. Kelola Layanan" << endl;
@@ -30,8 +30,7 @@ void dashboardAdmin(TreeUser &rootU, TreePasien &rootP, TreeDokter &rootD,
         if (pilih == "1") {
             tambahAkunPerawat(rootU);
         } else if (pilih == "2") {
-            cout << "\nusername | role | ID" << endl;
-            tampilUser(rootU);
+            menuKelolaUser(rootU);
         } else if (pilih == "3") {
             menuKelolaPasien(rootP, rootU, LD);
         } else if (pilih == "4") {

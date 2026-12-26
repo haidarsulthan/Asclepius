@@ -157,6 +157,41 @@ void prosesBooking(ListDokter &LD, TreeDokter rootD, TreeLayanan rootL, TreeKelu
     }
 }
 
+int tampilPasienBooking(ListDokter LD, TreePasien rootP, TreeKeluhan rootK, string idDokter) {
+    int jumlah = 0;
+    int menit = 0;
+    Tanggal hariIni = buatTanggal(1, 1, 2000);
+    AddrDokter D = cariElmDokter(LD, idDokter);
+    AddrJadwal J;
+    AddrBooking B;
+    NodePasien *np;
+    NodeKeluhan *nk;
+
+    ambilWaktuSekarang(hariIni, menit);
+    if (D != NULL) {
+        J = D->child.first;
+        while (J != NULL) {
+            B = J->child.first;
+            while (B != NULL) {
+                if (isBookingAktif(B->info, hariIni)) {
+                    np = searchPasien(rootP, B->info.idPasien);
+                    nk = searchKeluhan(rootK, B->info.kodeKeluhan);
+                    cout << B->info.idBooking << " | " << formatTanggal(B->info.tanggalKunjungan)
+                        << " | " << formatJam(J->info.jamMulai) << "-" << formatJam(J->info.jamSelesai)
+                        << " | no. " << B->info.nomorUrut
+                        << " | " << (np != NULL ? np->info.nama : B->info.idPasien)
+                        << " | " << (nk != NULL ? nk->info.nama : B->info.kodeKeluhan)
+                        << " | " << B->info.catatan << endl;
+                    jumlah++;
+                }
+                B = B->next;
+            }
+            J = J->next;
+        }
+    }
+    return jumlah;
+}
+
 int tampilRiwayatBooking(ListDokter LD, TreeDokter rootD, TreeLayanan rootL, TreeKeluhan rootK, string idPasien) {
     int jumlah = 0;
     int menit = 0;

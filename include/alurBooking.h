@@ -4,6 +4,7 @@
 #include <string>
 #include "pilihKeluhan.h"
 #include "jadwal.h"
+#include "pasien.h"
 using namespace std;
 
 /* I.S. : pasien sudah memilih keluhan (pilihan terisi).
@@ -12,6 +13,7 @@ F.S. : alur lengkap: layanan tujuan -> pilih dokter -> pilih tanggal -> konfirma
 void prosesBooking(ListDokter &LD, TreeDokter rootD, TreeLayanan rootL, TreeKeluhan rootK,
                 string idPasien, PilihanKeluhan pilihan);
 
+int tampilPasienBooking(ListDokter LD, TreePasien rootP, TreeKeluhan rootK, string idDokter);
 /* I.S. : sembarang.
 F.S. : seluruh booking milik idPasien (semua status) ditampilkan satu baris per booking;
           mengembalikan jumlah booking yang ditampilkan. */

@@ -13,6 +13,8 @@ F.S. : alur lengkap: layanan tujuan -> pilih dokter -> pilih tanggal -> konfirma
 void prosesBooking(ListDokter &LD, TreeDokter rootD, TreeLayanan rootL, TreeKeluhan rootK,
                 string idPasien, PilihanKeluhan pilihan);
 
+void lihatBookingLayananTanggal(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL);
+void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL);
 int tampilPasienBooking(ListDokter LD, TreePasien rootP, TreeKeluhan rootK, string idDokter);
 /* I.S. : sembarang.
 F.S. : seluruh booking milik idPasien (semua status) ditampilkan satu baris per booking;

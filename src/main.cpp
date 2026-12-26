@@ -150,7 +150,7 @@ void dashboardPasien(TreePasien rootP, TreeLayanan rootL, TreeDokter rootD,
     cout << "Logout berhasil." << endl;
 }
 
-void dashboardPerawat(ListDokter LD, TreeDokter rootD, TreeLayanan rootL, User u) {
+void dashboardPerawat(ListDokter &LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, User u) {
     string pilih;
     do {
         cout << "\n=== DASHBOARD PERAWAT (" << u.username << ", " << u.idPenghubung << ") ===" << endl;
@@ -164,9 +164,9 @@ void dashboardPerawat(ListDokter LD, TreeDokter rootD, TreeLayanan rootL, User u
             cout << "\n--- Jadwal dokter per layanan ---";
             tampilJadwalPerLayanan(LD, rootD, rootL);
         } else if (pilih == "2") {
-            fiturMenyusul("Lihat booking per layanan dan tanggal");
+            lihatBookingLayananTanggal(LD, rootP, rootD, rootL);
         } else if (pilih == "3") {
-            fiturMenyusul("Alihkan pasien ke layanan lain");
+            prosesAlihkanPasien(LD, rootP, rootD, rootL);
         } else if (pilih != "0") {
             cout << "Pilihan tidak valid." << endl;
         }
@@ -212,7 +212,7 @@ int main() {
                 } else if (userAktif.role == "Pasien") {
                     dashboardPasien(rootP, rootL, rootD, rootK, LD, userAktif);
                 } else if (userAktif.role == "Perawat") {
-                    dashboardPerawat(LD, rootD, rootL, userAktif);
+                    dashboardPerawat(LD, rootP, rootD, rootL, userAktif);
                 }
             }
         } else if (pilih == "2") {

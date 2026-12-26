@@ -2,6 +2,7 @@
 #define PASIEN_H
 
 #include <string>
+#include "tanggal.h"
 using namespace std;
 
 struct Pasien {
@@ -10,6 +11,10 @@ struct Pasien {
     string nama;
     string nik;
     string telepon;
+    string jenisKelamin;   // "Laki-laki" / "Perempuan"
+    Tanggal tanggalLahir;
+    string alamat;
+    string golonganDarah;  // "A", "B", "AB", "O", atau "-" (belum tahu)
 };
 
 struct NodePasien {

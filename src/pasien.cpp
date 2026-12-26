@@ -183,6 +183,10 @@ void tampilDetailPasien(NodePasien *p) {
         cout << "Nama     : " << p->info.nama << endl;
         cout << "NIK      : " << p->info.nik << endl;
         cout << "Telepon  : " << p->info.telepon << endl;
+        cout << "Kelamin  : " << p->info.jenisKelamin << endl;
+        cout << "Tgl lahir: " << formatTanggal(p->info.tanggalLahir) << endl;
+        cout << "Alamat   : " << p->info.alamat << endl;
+        cout << "Gol.darah: " << p->info.golonganDarah << endl;
     }
 }
 

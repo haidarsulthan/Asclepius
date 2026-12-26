@@ -503,14 +503,14 @@ void tampilJadwalMilikDokter(ListDokter LD, string idDokter) {
 }
 
 void isiDataAwalJadwal(ListDokter &LD) {
-    string idDok[8] = {"DK001", "DK001", "DK002", "DK002", "DK003", "DK003", "DK004", "DK004"};
-    int hari[8]     = {1, 3, 2, 4, 1, 4, 3, 6};
-    int mulai[8]    = {480, 480, 540, 540, 780, 780, 600, 480};
-    int selesai[8]  = {720, 720, 780, 780, 1020, 1020, 840, 660};
-    int kuota[8]    = {10, 10, 6, 6, 5, 5, 5, 4};
+    string idDok[10] = {"DK001", "DK001", "DK002", "DK002", "DK003", "DK003", "DK004", "DK004", "DK005", "DK005"};
+    int hari[10]     = {1, 3, 2, 4, 1, 4, 3, 6, 2, 5};
+    int mulai[10]    = {480, 480, 540, 540, 780, 780, 600, 480, 780, 540};
+    int selesai[10]  = {720, 720, 780, 780, 1020, 1020, 840, 660, 1020, 720};
+    int kuota[10]    = {10, 10, 6, 6, 5, 5, 5, 4, 5, 5};
     string idBaru;
     int i;
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < 10; i++) {
         tambahJadwalDokter(LD, idDok[i], hari[i], mulai[i], selesai[i], kuota[i], idBaru);
     }
 }

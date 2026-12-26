@@ -127,25 +127,27 @@ void isiDataAwalKlinik(TreeLayanan &rootL, TreeKeluhan &rootK, TreeDokter &rootD
         {"KL018", "Hidung tersumbat", "LY005"},
         {"KL019", "Gangguan pendengaran", "LY005"}
     };
-    Dokter dok[4] = {
+    Dokter dok[5] = {
         {"DK001", "dokter01", "dr. Andi Pratama", "LY001", "-", "081200000001", "Jl. Melati No. 1", "aktif"},
         {"DK002", "dokter02", "dr. Sari Wulandari", "LY003", "Sp.A", "081200000002", "Jl. Mawar No. 2", "aktif"},
         {"DK003", "dokter03", "drg. Budi Hartono", "LY002", "Sp.KG", "081200000003", "Jl. Kenanga No. 3", "aktif"},
-        {"DK004", "dokter04", "dr. Maya Putri", "LY004", "Sp.M", "081200000004", "Jl. Anggrek No. 4", "aktif"}
+        {"DK004", "dokter04", "dr. Maya Putri", "LY004", "Sp.M", "081200000004", "Jl. Anggrek No. 4", "aktif"},
+        {"DK005", "dokter05", "dr. Rizky Ananda", "LY005", "Sp.THT-KL", "081200000005", "Jl. Dahlia No. 5", "aktif"}
+        
     };
     int i;
     User u;
 
     isiLayananSeimbang(rootL, lay, 0, 4);
     isiKeluhanSeimbang(rootK, kel, 0, 18);
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 5; i++) {
         u.username = dok[i].username;
         u.passwordHash = hashPassword(dok[i].username, "dokter123");
         u.role = "Dokter";
         u.idPenghubung = dok[i].idDokter;
         insertUser(rootU, u);
     }
-    isiDokterSeimbang(rootD, dok, 0, 3);
+    isiDokterSeimbang(rootD, dok, 0, 4);
 }
 
 static void tambahLayanan(TreeLayanan &rootL) {

@@ -158,7 +158,7 @@ void prosesBooking(ListDokter &LD, TreeDokter rootD, TreeLayanan rootL, TreeKelu
     }
 }
 
-void lihatBookingLayananTanggal(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL) {
+void lihatBookingLayananTanggal(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, TreeKeluhan rootK) {
     string idLayanan, input;
     int dd = 0, mm = 0, yyyy = 0, jumlah = 0;
 
@@ -188,10 +188,13 @@ void lihatBookingLayananTanggal(ListDokter LD, TreePasien rootP, TreeDokter root
                 for (AddrBooking B = J->child.first; B != NULL; B = B->next) {
                     if (tanggalSama(B->info.tanggalKunjungan, t)) {
                         NodePasien *np = searchPasien(rootP, B->info.idPasien);
+                        NodeKeluhan *nk = searchKeluhan(rootK, B->info.kodeKeluhan);
                         cout << B->info.idBooking << " | " << formatJam(J->info.jamMulai) << "-"
                             << formatJam(J->info.jamSelesai) << " | no. " << B->info.nomorUrut
                             << " | " << (np != NULL ? np->info.nama : B->info.idPasien)
-                            << " | " << nd->info.nama << " | " << B->info.status << endl;
+                            << " | " << nd->info.nama << " | " << B->info.status
+                            << "\n    Keluhan: " << (nk != NULL ? nk->info.nama : B->info.kodeKeluhan)
+                            << " | Catatan: " << (B->info.catatan.empty() ? "-" : B->info.catatan) << endl;
                         jumlah++;
                     }
                 }
@@ -203,7 +206,7 @@ void lihatBookingLayananTanggal(ListDokter LD, TreePasien rootP, TreeDokter root
     }
 }
 
-void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, string idPerujuk) {
+void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, TreeKeluhan rootK, string idPerujuk) {
     Tanggal hariIni = buatTanggal(1, 1, 2000);
     int menit = 0, jumlahSlot, i, nomor = 0, nomorUrut = 0, hasil;
     string idBooking, idLayanan, idDokter, idBaru, input;
@@ -235,6 +238,12 @@ void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, Tre
     }
     NodePasien *np = searchPasien(rootP, lama->info.idPasien);
     cout << "Pasien: " << (np != NULL ? np->info.nama : lama->info.idPasien) << endl;
+
+    NodeKeluhan *nk = searchKeluhan(rootK, lama->info.kodeKeluhan);
+    NodeLayanan *asal = searchLayanan(rootL, dokLama->info.idLayanan);
+    cout << "Keluhan     : " << (nk != NULL ? nk->info.nama : lama->info.kodeKeluhan) << endl;
+    cout << "Catatan     : " << (lama->info.catatan.empty() ? "-" : lama->info.catatan) << endl;
+    cout << "Layanan asal: " << (asal != NULL ? asal->info.nama : dokLama->info.idLayanan) << endl;
 
     tampilLayananAktif(rootL);
     idLayanan = bacaIdBesar("ID layanan tujuan (0 = batal): ");

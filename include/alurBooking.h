@@ -13,14 +13,21 @@ F.S. : alur lengkap: layanan tujuan -> pilih dokter -> pilih tanggal -> konfirma
 void prosesBooking(ListDokter &LD, TreeDokter rootD, TreeLayanan rootL, TreeKeluhan rootK,
                 string idPasien, PilihanKeluhan pilihan);
 
+/* I.S. : data klinik terdefinisi.
+   F.S. : Admin melihat booking per layanan, riwayat, atau milik satu pasien; data tidak berubah. */
+void menuLihatBooking(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, TreeKeluhan rootK);
+
 void lihatBookingLayananTanggal(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL);
+
 /*  I.S. : data klinik terdefinisi; idPerujuk berisi ID dokter perujuk, atau kosong jika perawat.
     F.S. : jika berhasil, booking asal berstatus "dirujuk" dan booking "aktif" baru dibuat pada layanan
     lain dengan idBookingAsal terisi; jika gagal atau batal, data tidak berubah. */
 void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, string idPerujuk = "");
+
 void prosesSelesaiBooking(ListDokter &LD, string idDokter);
 int tampilRiwayatDokter(ListDokter LD, TreePasien rootP, string idDokter);
 int tampilPasienBooking(ListDokter LD, TreePasien rootP, TreeKeluhan rootK, string idDokter);
+
 /* I.S. : sembarang.
 F.S. : seluruh booking milik idPasien (semua status) ditampilkan satu baris per booking;
           mengembalikan jumlah booking yang ditampilkan. */

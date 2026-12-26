@@ -476,3 +476,91 @@ void prosesBatalBooking(ListDokter &LD, TreeDokter rootD, TreeLayanan rootL, Tre
         }
     }
 }
+
+/* I.S. : data klinik terdefinisi; idPasien kosong = semua pasien.
+   F.S. : booking pada layanan idLayanan yang lolos saringan ditampilkan; mengembalikan jumlahnya. */
+static int tampilBookingSatuLayanan(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeKeluhan rootK,
+                                    string idLayanan, bool hanyaRiwayat, string idPasien, Tanggal hariIni) {
+    int jumlah = 0;
+    for (AddrDokter D = LD.first; D != NULL; D = D->next) {
+        NodeDokter *nd = searchDokter(rootD, D->idDokter);
+        if (nd != NULL && nd->info.idLayanan == idLayanan) {
+            for (AddrJadwal J = D->child.first; J != NULL; J = J->next) {
+                for (AddrBooking B = J->child.first; B != NULL; B = B->next) {
+                    bool cocokPasien = idPasien.empty() || B->info.idPasien == idPasien;
+                    bool cocokRiwayat = !hanyaRiwayat || !isBookingAktif(B->info, hariIni);
+                    if (cocokPasien && cocokRiwayat) {
+                        NodePasien *np = searchPasien(rootP, B->info.idPasien);
+                        NodeKeluhan *nk = searchKeluhan(rootK, B->info.kodeKeluhan);
+                        string status = B->info.status;
+                        if (status == "aktif" && !isBookingAktif(B->info, hariIni)) {
+                            status = "aktif (tanggal terlewati)";
+                        }
+                        cout << "  " << B->info.idBooking << " | " << formatTanggal(B->info.tanggalKunjungan)
+                            << " " << formatJam(J->info.jamMulai) << "-" << formatJam(J->info.jamSelesai)
+                            << " | " << (np != NULL ? np->info.nama : B->info.idPasien)
+                            << " | " << nd->info.nama
+                            << " | " << (nk != NULL ? nk->info.nama : B->info.kodeKeluhan)
+                            << " | no. " << B->info.nomorUrut << " | " << status
+                            << (B->info.idBookingAsal.empty() ? "" : " | rujukan dari " + B->info.idBookingAsal)
+                            << endl;
+                        jumlah++;
+                    }
+                }
+            }
+        }
+    }
+    return jumlah;
+}
+
+/* I.S. : data klinik terdefinisi.
+   F.S. : booking ditampilkan per layanan (in-order) beserta jumlahnya; total ditambah jumlah tersebut. */
+static void tampilBookingPerLayanan(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL,
+                                    TreeKeluhan rootK, bool hanyaRiwayat, string idPasien,
+                                    Tanggal hariIni, int &total) {
+    if (rootL != NULL) {
+        tampilBookingPerLayanan(LD, rootP, rootD, rootL->left, rootK, hanyaRiwayat, idPasien, hariIni, total);
+        cout << "\n" << rootL->info.nama << endl;
+        int jumlah = tampilBookingSatuLayanan(LD, rootP, rootD, rootK, rootL->info.idLayanan,
+                                            hanyaRiwayat, idPasien, hariIni);
+        cout << "  Jumlah booking: " << jumlah << endl;
+        total = total + jumlah;
+        tampilBookingPerLayanan(LD, rootP, rootD, rootL->right, rootK, hanyaRiwayat, idPasien, hariIni, total);
+    }
+}
+
+void menuLihatBooking(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, TreeKeluhan rootK) {
+    string pilih, idPasien;
+    Tanggal hariIni = buatTanggal(1, 1, 2000);
+    int menit = 0;
+    do {
+        cout << "\n=== LIHAT BOOKING ===" << endl;
+        cout << "1. Semua booking per layanan" << endl;
+        cout << "2. Riwayat booking (sudah tidak aktif)" << endl;
+        cout << "3. Booking milik satu pasien" << endl;
+        cout << "0. Kembali" << endl;
+        pilih = bacaInput("Pilihan: ");
+        idPasien = "";
+        bool tampil = (pilih == "1" || pilih == "2");
+
+        if (pilih == "3") {
+            idPasien = bacaIdBesar("ID pasien (0 = batal): ");
+            if (idPasien != "0") {
+                if (searchPasien(rootP, idPasien) == NULL) {
+                    cout << "Pasien tidak ditemukan." << endl;
+                } else {
+                    tampil = true;
+                }
+            }
+        } else if (!tampil && pilih != "0") {
+            cout << "Pilihan tidak valid." << endl;
+        }
+
+        if (tampil) {
+            int total = 0;
+            ambilWaktuSekarang(hariIni, menit);
+            tampilBookingPerLayanan(LD, rootP, rootD, rootL, rootK, pilih == "2", idPasien, hariIni, total);
+            cout << "\nTotal booking: " << total << endl;
+        }
+    } while (pilih != "0");
+}

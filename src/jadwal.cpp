@@ -487,6 +487,21 @@ void tampilJadwalPerLayanan(ListDokter LD, TreeDokter rootD, TreeLayanan rootL) 
     }
 }
 
+void tampilJadwalMilikDokter(ListDokter LD, string idDokter) {
+    AddrDokter D = cariElmDokter(LD, idDokter);
+    if (D == NULL || D->child.first == NULL) {
+        cout << "Belum ada jadwal periksa." << endl;
+    } else {
+        AddrJadwal J = D->child.first;
+        while (J != NULL) {
+            cout << J->info.idJadwal << " | " << namaHari(J->info.hari) << " | "
+                << formatJam(J->info.jamMulai) << "-" << formatJam(J->info.jamSelesai)
+                << " | kuota " << J->info.kuotaMaks << " | " << J->info.status << endl;
+            J = J->next;
+        }
+    }
+}
+
 void isiDataAwalJadwal(ListDokter &LD) {
     string idDok[8] = {"DK001", "DK001", "DK002", "DK002", "DK003", "DK003", "DK004", "DK004"};
     int hari[8]     = {1, 3, 2, 4, 1, 4, 3, 6};

@@ -53,7 +53,7 @@ void dashboardAdmin(TreeUser &rootU, TreePasien &rootP, TreeDokter &rootD,
     cout << "Logout berhasil." << endl;
 }
 
-void dashboardDokter(TreeDokter rootD, TreeLayanan rootL, User u) {
+void dashboardDokter(ListDokter LD, TreeDokter rootD, TreeLayanan rootL, User u) {
     string pilih;
     NodeDokter *dataDokter = searchDokter(rootD, u.idPenghubung);
     NodeLayanan *lay = NULL;
@@ -81,7 +81,8 @@ void dashboardDokter(TreeDokter rootD, TreeLayanan rootL, User u) {
         pilih = bacaInput("Pilihan: ");
 
         if (pilih == "1") {
-            fiturMenyusul("Lihat jadwal periksa");
+            cout << "\n--- Jadwal periksa ---" << endl;
+            tampilJadwalMilikDokter(LD, u.idPenghubung);
         } else if (pilih == "2") {
             fiturMenyusul("Lihat pasien yang booking");
         } else if (pilih == "3") {
@@ -204,7 +205,7 @@ int main() {
                 if (userAktif.role == "Admin") {
                     dashboardAdmin(rootU, rootP, rootD, rootL, rootK, LD, userAktif);
                 } else if (userAktif.role == "Dokter") {
-                    dashboardDokter(rootD, rootL, userAktif);
+                    dashboardDokter(LD, rootD, rootL, userAktif);
                 } else if (userAktif.role == "Pasien") {
                     dashboardPasien(rootP, rootL, rootD, rootK, LD, userAktif);
                 } else if (userAktif.role == "Perawat") {

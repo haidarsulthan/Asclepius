@@ -43,7 +43,7 @@ void dashboardAdmin(TreeUser &rootU, TreePasien &rootP, TreeDokter &rootD,
         } else if (pilih == "7") {
             menuKelolaJadwal(LD, rootD);
         } else if (pilih == "8") {
-            fiturMenyusul("Lihat Booking");
+            menuLihatBooking(LD, rootP, rootD, rootL, rootK);
         } else if (pilih == "9") {
             fiturMenyusul("Laporan");
         } else if (pilih != "0") {

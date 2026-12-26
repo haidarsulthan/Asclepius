@@ -45,7 +45,7 @@ void dashboardAdmin(TreeUser &rootU, TreePasien &rootP, TreeDokter &rootD,
         } else if (pilih == "8") {
             menuLihatBooking(LD, rootP, rootD, rootL, rootK);
         } else if (pilih == "9") {
-            fiturMenyusul("Laporan");
+            menuLaporan(LD, rootP, rootD, rootL, rootK);
         } else if (pilih != "0") {
             cout << "Pilihan tidak valid." << endl;
         }

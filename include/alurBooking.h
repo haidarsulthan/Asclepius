@@ -17,6 +17,10 @@ void prosesBooking(ListDokter &LD, TreeDokter rootD, TreeLayanan rootL, TreeKelu
    F.S. : Admin melihat booking per layanan, riwayat, atau milik satu pasien; data tidak berubah. */
 void menuLihatBooking(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, TreeKeluhan rootK);
 
+/* I.S. : data klinik terdefinisi.
+   F.S. : Admin melihat laporan yang dipilih di layar; data tidak berubah. */
+void menuLaporan(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, TreeKeluhan rootK);
+
 void lihatBookingLayananTanggal(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL);
 
 /*  I.S. : data klinik terdefinisi; idPerujuk berisi ID dokter perujuk, atau kosong jika perawat.

@@ -564,3 +564,124 @@ void menuLihatBooking(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLay
         }
     } while (pilih != "0");
 }
+
+/* I.S. : data klinik terdefinisi.
+   F.S. : true jika idPasien punya minimal satu booking yang tidak "dibatalkan" pada layanan idLayanan. */
+static bool pasienPernahDiLayanan(ListDokter LD, TreeDokter rootD, string idPasien, string idLayanan) {
+    bool ada = false;
+    for (AddrDokter D = LD.first; D != NULL && !ada; D = D->next) {
+        NodeDokter *nd = searchDokter(rootD, D->idDokter);
+        if (nd != NULL && nd->info.idLayanan == idLayanan) {
+            for (AddrJadwal J = D->child.first; J != NULL && !ada; J = J->next) {
+                for (AddrBooking B = J->child.first; B != NULL && !ada; B = B->next) {
+                    ada = B->info.idPasien == idPasien && B->info.status != "dibatalkan";
+                }
+            }
+        }
+    }
+    return ada;
+}
+
+/* I.S. : data klinik terdefinisi.
+   F.S. : mengembalikan jumlah pasien (tanpa hitung ganda) pada layanan idLayanan. */
+static int hitungPasienLayanan(TreePasien rootP, ListDokter LD, TreeDokter rootD, string idLayanan) {
+    int jumlah = 0;
+    if (rootP != NULL) {
+        jumlah = hitungPasienLayanan(rootP->left, LD, rootD, idLayanan)
+                + hitungPasienLayanan(rootP->right, LD, rootD, idLayanan);
+        if (pasienPernahDiLayanan(LD, rootD, rootP->info.idPasien, idLayanan)) {
+            jumlah++;
+        }
+    }
+    return jumlah;
+}
+
+/* I.S. : data klinik terdefinisi.
+   F.S. : rekap jumlah pasien tiap layanan ditampilkan urut ID layanan. */
+static void tampilRekapLayanan(TreeLayanan rootL, TreePasien rootP, ListDokter LD, TreeDokter rootD) {
+    if (rootL != NULL) {
+        tampilRekapLayanan(rootL->left, rootP, LD, rootD);
+        cout << rootL->info.idLayanan << " | " << rootL->info.nama << " | "
+            << hitungPasienLayanan(rootP, LD, rootD, rootL->info.idLayanan) << " pasien" << endl;
+        tampilRekapLayanan(rootL->right, rootP, LD, rootD);
+    }
+}
+
+/* I.S. : rootP terdefinisi.  F.S. : mengembalikan jumlah seluruh pasien. */
+static int hitungSemuaPasien(TreePasien rootP) {
+    int jumlah = 0;
+    if (rootP != NULL) {
+        jumlah = 1 + hitungSemuaPasien(rootP->left) + hitungSemuaPasien(rootP->right);
+    }
+    return jumlah;
+}
+
+/* I.S. : rootP, LD terdefinisi.
+   F.S. : mengembalikan jumlah pasien yang punya minimal satu booking tidak "dibatalkan" (tanpa hitung ganda). */
+static int hitungPasienBerbooking(TreePasien rootP, ListDokter LD) {
+    int jumlah = 0;
+    if (rootP != NULL) {
+        jumlah = hitungPasienBerbooking(rootP->left, LD) + hitungPasienBerbooking(rootP->right, LD);
+        bool ada = false;
+        for (AddrDokter D = LD.first; D != NULL && !ada; D = D->next) {
+            for (AddrJadwal J = D->child.first; J != NULL && !ada; J = J->next) {
+                for (AddrBooking B = J->child.first; B != NULL && !ada; B = B->next) {
+                    ada = B->info.idPasien == rootP->info.idPasien && B->info.status != "dibatalkan";
+                }
+            }
+        }
+        if (ada) {
+            jumlah++;
+        }
+    }
+    return jumlah;
+}
+
+void menuLaporan(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, TreeKeluhan rootK) {
+    string pilih;
+    Tanggal hariIni = buatTanggal(1, 1, 2000);
+    int menit = 0;
+    do {
+        cout << "\n=== LAPORAN ===" << endl;
+        cout << "1. Laporan pasien" << endl;
+        cout << "2. Laporan dokter" << endl;
+        cout << "3. Laporan layanan" << endl;
+        cout << "4. Laporan jadwal" << endl;
+        cout << "5. Laporan booking per layanan" << endl;
+        cout << "6. Rekap jumlah pasien per layanan" << endl;
+        cout << "0. Kembali" << endl;
+        pilih = bacaInput("Pilihan: ");
+
+        if (pilih == "1") {
+            cout << "\nID | nama | NIK | telepon" << endl;
+            tampilPasien(rootP);
+            cout << "Total pasien: " << hitungSemuaPasien(rootP) << endl;
+        } else if (pilih == "2") {
+            cout << "\nID | nama | layanan | spesialisasi | status" << endl;
+            tampilDokter(rootD, rootL);
+        } else if (pilih == "3") {
+            cout << "\nID | nama | jenis | status" << endl;
+            tampilLayanan(rootL);
+        } else if (pilih == "4") {
+            cout << endl;
+            if (isEmptyListDokter(LD)) {
+                cout << "(belum ada jadwal)" << endl;
+            } else {
+                tampilSemuaJadwal(LD, rootD);
+            }
+        } else if (pilih == "5") {
+            int total = 0;
+            ambilWaktuSekarang(hariIni, menit);
+            tampilBookingPerLayanan(LD, rootP, rootD, rootL, rootK, false, "", hariIni, total);
+            cout << "\nTotal booking: " << total << endl;
+        } else if (pilih == "6") {
+            cout << "\nID | layanan | jumlah pasien" << endl;
+            tampilRekapLayanan(rootL, rootP, LD, rootD);
+            cout << "Jumlah orang yang pernah booking: " << hitungPasienBerbooking(rootP, LD) << endl;
+            cout << "Catatan: satu pasien bisa terhitung di lebih dari satu layanan," << endl;
+            cout << "misalnya karena dirujuk." << endl;
+        } else if (pilih != "0") {
+            cout << "Pilihan tidak valid." << endl;
+        }
+    } while (pilih != "0");
+}

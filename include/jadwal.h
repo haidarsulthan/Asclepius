@@ -160,7 +160,7 @@ F.S. : kode 0 = booking dibuat (insertFirst), idBaru dan nomorUrut terisi;
           4 = kapasitas ID booking penuh; 5 = dokter atau layanan tidak aktif. */
 int buatBookingBaru(ListDokter &LD, TreeDokter rootD, TreeLayanan rootL, string idDokter, string idJadwal,
                     string idPasien, Tanggal hariIni, int menitSekarang, Tanggal tglKunjungan,
-                    string kodeKeluhan, string catatan, string &idBaru, int &nomorUrut);
+                    string kodeKeluhan, string catatan, string &idBaru, int &nomorUrut, string idBookingAsal = "");
 
 /* I.S. : LD terdefinisi.
 F.S. : kode 0 = status booking menjadi "dibatalkan" (tidak dihapus); 1 = tidak ditemukan atau bukan milik pasien;

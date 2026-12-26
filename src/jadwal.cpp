@@ -573,7 +573,7 @@ static bool pasienPunyaBookingAktifDiLayanan(ListDokter LD, TreeDokter rootD, st
 
 int buatBookingBaru(ListDokter &LD, TreeDokter rootD, TreeLayanan rootL, string idDokter, string idJadwal,
                     string idPasien, Tanggal hariIni, int menitSekarang, Tanggal tglKunjungan,
-                    string kodeKeluhan, string catatan, string &idBaru, int &nomorUrut) {
+                    string kodeKeluhan, string catatan, string &idBaru, int &nomorUrut, string idBookingAsal) {
     int hasil = 0;
     int nomor;
     int selisih = selisihHari(tglKunjungan, hariIni);
@@ -618,6 +618,7 @@ int buatBookingBaru(ListDokter &LD, TreeDokter rootD, TreeLayanan rootL, string 
             b.catatan = catatan;
             b.nomorUrut = jumlahBookingTanggal(J->child, tglKunjungan) + 1;
             b.status = "aktif";
+            b.idBookingAsal = idBookingAsal;
             P = alokasiBooking(b);
             insertFirstBooking(J->child, P);
             idBaru = b.idBooking;

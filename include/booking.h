@@ -5,7 +5,7 @@
 #include "tanggal.h"
 using namespace std;
 
-/* Status: "aktif" atau "dibatalkan". "Booking aktif" (K6) = status "aktif" DAN tanggalKunjungan >= hariIni. */
+/* Status: "aktif", "dibatalkan", "selesai", atau "dirujuk". "Booking aktif" (K6) = status "aktif" DAN tanggalKunjungan >= hariIni. */
 struct Booking {
     string idBooking;
     string idPasien;       // referensi ke BST Pasien (bukan pointer)
@@ -15,6 +15,7 @@ struct Booking {
     string catatan;
     int nomorUrut;
     string status;
+    string idBookingAsal;  // diisi jika booking hasil rujukan, selain itu kosong
 };
 
 struct ElmBooking;

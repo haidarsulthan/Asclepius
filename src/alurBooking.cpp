@@ -225,13 +225,12 @@ void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, Tre
             }
         }
     }
-    if (lama == NULL || dokLama == NULL || !isBookingAktif(lama->info, hariIni)) {
+    if (lama == NULL || dokLama == NULL || lama->info.status != "aktif") {
         cout << "Booking aktif tidak ditemukan." << endl;
         return;
     }
-    if (!idPerujuk.empty() && (dokLama->info.idDokter != idPerujuk
-            || selisihHari(lama->info.tanggalKunjungan, hariIni) > 0)) {
-        cout << "Hanya booking Anda yang tanggalnya sudah tiba yang bisa dirujuk." << endl;
+    if (!idPerujuk.empty() && dokLama->info.idDokter != idPerujuk) {
+        cout << "Hanya booking pada jadwal Anda yang bisa dirujuk." << endl;
         return;
     }
     NodePasien *np = searchPasien(rootP, lama->info.idPasien);
@@ -278,8 +277,7 @@ void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, Tre
         cout << "Pengalihan dibatalkan." << endl;
         return;
     }
-    if (!bacaYaTidak(idPerujuk.empty() ? "Alihkan pasien? Booking lama akan dibatalkan."
-                                       : "Rujuk pasien? Booking lama akan ditandai selesai.")) {
+    if (!bacaYaTidak("Lanjutkan? Booking asal akan ditandai dirujuk.")) {
         cout << "Pengalihan dibatalkan." << endl;
         return;
     }
@@ -287,16 +285,21 @@ void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, Tre
     ambilWaktuSekarang(hariIni, menit);
     hasil = buatBookingBaru(LD, rootD, rootL, idDokter, slot[i].idJadwal, lama->info.idPasien,
                             hariIni, menit, slot[i].tanggal, lama->info.kodeKeluhan,
-                            (idPerujuk.empty() ? "Alihan dari " : "Rujukan dari ") + idBooking + ". " + lama->info.catatan, idBaru, nomorUrut);
+                            lama->info.catatan, idBaru, nomorUrut, idBooking);
     if (hasil == 0) {
-        if (idPerujuk.empty()) {
-            batalkanBooking(lama);
-        } else {
-            lama->info.status = "selesai";
-        }
+        lama->info.status = "dirujuk";
         cout << "Berhasil. ID booking baru: " << idBaru << ", nomor urut: " << nomorUrut << endl;
     } else {
-        cout << "Pengalihan gagal (jadwal penuh atau bentrok). Booking lama tetap aktif." << endl;
+        if (hasil == 2) {
+            cout << "Rujukan gagal: kuota jadwal tujuan sudah penuh.";
+        } else if (hasil == 3) {
+            cout << "Rujukan gagal: pasien sudah punya booking aktif di layanan dan tanggal tersebut.";
+        } else if (hasil == 4) {
+            cout << "Rujukan gagal: kapasitas ID booking penuh.";
+        } else {
+            cout << "Rujukan gagal: jadwal, dokter, atau layanan tujuan tidak tersedia.";
+        }
+        cout << " Booking asal tetap aktif." << endl;
     }
 }
 
@@ -335,7 +338,8 @@ int tampilRiwayatDokter(ListDokter LD, TreePasien rootP, string idDokter) {
                 NodePasien *np = searchPasien(rootP, B->info.idPasien);
                 cout << B->info.idBooking << " | " << formatTanggal(B->info.tanggalKunjungan)
                     << " | " << (np != NULL ? np->info.nama : B->info.idPasien)
-                    << " | " << B->info.status << " | " << B->info.catatan << endl;
+                    << " | " << B->info.status << " | " << B->info.catatan
+                    << (B->info.idBookingAsal.empty() ? "" : " | rujukan dari " + B->info.idBookingAsal) << endl;
                 jumlah++;
             }
         }
@@ -428,7 +432,8 @@ int tampilRiwayatBooking(ListDokter LD, TreeDokter rootD, TreeLayanan rootL, Tre
                     } else {
                         cout << B->info.kodeKeluhan;
                     }
-                    cout << " | no. " << B->info.nomorUrut << " | " << status << endl;
+                    cout << " | no. " << B->info.nomorUrut << " | " << status
+                        << (B->info.idBookingAsal.empty() ? "" : " | rujukan dari " + B->info.idBookingAsal) << endl;
                     jumlah++;
                 }
                 B = B->next;

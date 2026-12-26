@@ -14,7 +14,9 @@ void prosesBooking(ListDokter &LD, TreeDokter rootD, TreeLayanan rootL, TreeKelu
                 string idPasien, PilihanKeluhan pilihan);
 
 void lihatBookingLayananTanggal(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL);
-/* idPerujuk diisi = rujukan oleh dokter tersebut; kosong = pengalihan oleh perawat. */
+/*  I.S. : data klinik terdefinisi; idPerujuk berisi ID dokter perujuk, atau kosong jika perawat.
+    F.S. : jika berhasil, booking asal berstatus "dirujuk" dan booking "aktif" baru dibuat pada layanan
+    lain dengan idBookingAsal terisi; jika gagal atau batal, data tidak berubah. */
 void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, string idPerujuk = "");
 void prosesSelesaiBooking(ListDokter &LD, string idDokter);
 int tampilRiwayatDokter(ListDokter LD, TreePasien rootP, string idDokter);

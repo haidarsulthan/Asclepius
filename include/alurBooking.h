@@ -21,12 +21,14 @@ void menuLihatBooking(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLay
    F.S. : Admin melihat laporan yang dipilih di layar; data tidak berubah. */
 void menuLaporan(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, TreeKeluhan rootK);
 
-void lihatBookingLayananTanggal(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL);
+/* I.S. : data klinik terdefinisi.
+   F.S. : booking pada layanan dan tanggal yang dipilih ditampilkan beserta keluhannya. */
+void lihatBookingLayananTanggal(ListDokter LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, TreeKeluhan rootK);
 
 /*  I.S. : data klinik terdefinisi; idPerujuk berisi ID dokter perujuk, atau kosong jika perawat.
     F.S. : jika berhasil, booking asal berstatus "dirujuk" dan booking "aktif" baru dibuat pada layanan
     lain dengan idBookingAsal terisi; jika gagal atau batal, data tidak berubah. */
-void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, string idPerujuk = "");
+void prosesAlihkanPasien(ListDokter &LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, TreeKeluhan rootK, string idPerujuk = "");
 
 void prosesSelesaiBooking(ListDokter &LD, string idDokter);
 int tampilRiwayatDokter(ListDokter LD, TreePasien rootP, string idDokter);

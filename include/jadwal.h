@@ -142,7 +142,7 @@ void tampilJadwalMilikDokter(ListDokter LD, string idDokter);
 void tampilJadwalPerLayanan(ListDokter LD, TreeDokter rootD, TreeLayanan rootL);
 /* I.S. : J valid.  F.S. : detail jadwal ditampilkan. */
 void tampilDetailJadwal(AddrJadwal J);
-/* I.S. : LD kosong atau berisi.  F.S. : jadwal contoh DK001..DK004 ditambahkan (D17), tanpa booking. */
+/* I.S. : LD kosong atau berisi.  F.S. : jadwal contoh DK001..DK005 ditambahkan (D17), tanpa booking. */
 void isiDataAwalJadwal(ListDokter &LD);
 
 /* --- Operasi fitur: ketersediaan dan booking --- */

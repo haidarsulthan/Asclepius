@@ -90,7 +90,7 @@ void dashboardDokter(ListDokter &LD, TreePasien rootP, TreeDokter rootD, TreeLay
         } else if (pilih == "3") {
             prosesSelesaiBooking(LD, u.idPenghubung);
         } else if (pilih == "4") {
-            prosesAlihkanPasien(LD, rootP, rootD, rootL, u.idPenghubung);
+            prosesAlihkanPasien(LD, rootP, rootD, rootL, rootK, u.idPenghubung);
         } else if (pilih == "5") {
             cout << "\n--- Riwayat booking ---" << endl;
             if (tampilRiwayatDokter(LD, rootP, u.idPenghubung) == 0) {
@@ -152,7 +152,7 @@ void dashboardPasien(TreePasien rootP, TreeLayanan rootL, TreeDokter rootD,
     cout << "Logout berhasil." << endl;
 }
 
-void dashboardPerawat(ListDokter &LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, User u) {
+void dashboardPerawat(ListDokter &LD, TreePasien rootP, TreeDokter rootD, TreeLayanan rootL, TreeKeluhan rootK, User u) {
     string pilih;
     do {
         cout << "\n=== DASHBOARD PERAWAT (" << u.username << ", " << u.idPenghubung << ") ===" << endl;
@@ -166,9 +166,9 @@ void dashboardPerawat(ListDokter &LD, TreePasien rootP, TreeDokter rootD, TreeLa
             cout << "\n--- Jadwal dokter per layanan ---";
             tampilJadwalPerLayanan(LD, rootD, rootL);
         } else if (pilih == "2") {
-            lihatBookingLayananTanggal(LD, rootP, rootD, rootL);
+            lihatBookingLayananTanggal(LD, rootP, rootD, rootL, rootK);
         } else if (pilih == "3") {
-            prosesAlihkanPasien(LD, rootP, rootD, rootL);
+        prosesAlihkanPasien(LD, rootP, rootD, rootL, rootK);
         } else if (pilih != "0") {
             cout << "Pilihan tidak valid." << endl;
         }
@@ -214,7 +214,7 @@ int main() {
                 } else if (userAktif.role == "Pasien") {
                     dashboardPasien(rootP, rootL, rootD, rootK, LD, userAktif);
                 } else if (userAktif.role == "Perawat") {
-                    dashboardPerawat(LD, rootP, rootD, rootL, userAktif);
+                    dashboardPerawat(LD, rootP, rootD, rootL, rootK, userAktif);
                 }
             }
         } else if (pilih == "2") {
